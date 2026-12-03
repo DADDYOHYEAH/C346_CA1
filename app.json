@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Game Basket",
+    "slug": "game-basket",
+    "scheme": "game-basket",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.gamebasket.ca1",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.gamebasket.ca1",
+      "adaptiveIcon": {
+        "backgroundColor": "#101116",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
