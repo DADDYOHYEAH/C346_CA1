@@ -1,30 +1,41 @@
-import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { BackToBasket, Body, Button, colors, EmptyState, GameCover, Heading, Input, Loading, Screen, Segmented } from '../../components/ui';
-import { formatMoney } from '../../lib/basket';
-import { useBasket } from '../../lib/BasketProvider';
-import { dealUrl } from '../../lib/gameApi';
+import { Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Body, Button, colors, EmptyState, GameCover, Heading, Input, Loading, Screen, Segmented } from '../components/ui';
+import { formatMoney } from '../lib/basket';
+import { useBasket } from '../lib/BasketProvider';
+import { dealUrl } from '../lib/gameApi';
 
-/** @param {{ game: import('../../lib/basket').SavedGame }} props */
-function GameForm({ game }) {
+/** @param {{ game: import('../lib/basket').SavedGame, onBack: () => void }} props */
+function GameForm({ game, onBack }) {
   const { editGame, removeGame } = useBasket();
   const [priority, setPriority] = useState(game.priority);
   const [note, setNote] = useState(game.note);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [linkError, setLinkError] = useState('');
 
-  function save() {
+  function handleSave() {
     editGame(game.id, priority, note);
-    router.dismissTo('/');
+    onBack();
   }
 
-  function remove() {
+  function removeGameFromBasket() {
     removeGame(game.id);
-    router.dismissTo('/');
+    onBack();
   }
 
-  async function viewDeal() {
+  function handleRemove() {
+    if (Platform.OS === 'web') {
+      setConfirmRemove(true);
+      return;
+    }
+
+    Alert.alert('Remove game?', 'Remove this game from your basket?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove Game', style: 'destructive', onPress: removeGameFromBasket },
+    ]);
+  }
+
+  async function handleViewDeal() {
     setLinkError('');
     try {
       await Linking.openURL(dealUrl(game.dealId));
@@ -34,7 +45,7 @@ function GameForm({ game }) {
   }
 
   return (
-    <Screen title="Edit Game" scroll>
+    <Screen title="Edit Game" onBack={onBack} scroll>
       <View style={styles.intro}>
         <GameCover source={game.cover} />
         <View style={styles.details}>
@@ -46,29 +57,35 @@ function GameForm({ game }) {
       <Segmented options={['Must Buy', 'Maybe']} value={priority} onChange={setPriority} />
       <Text style={styles.label}>Note</Text>
       <Input accessibilityLabel="Note" placeholder="Add a note" value={note} onChangeText={setNote} multiline maxLength={500} style={styles.note} />
-      <Button title="Save Changes" onPress={save} />
-      {game.dealId ? <Button title="View Deal" variant="secondary" onPress={viewDeal} /> : null}
+      <Button title="Save Changes" onPress={handleSave} />
+      {game.dealId ? <Button title="View Deal" variant="secondary" onPress={handleViewDeal} /> : null}
       {linkError ? <Body style={styles.error}>{linkError}</Body> : null}
       {confirmRemove ? (
         <View style={styles.confirm}>
           <Body>Remove this game from your basket?</Body>
-          <Button title="Remove Game" variant="danger" onPress={remove} />
+          <Button title="Remove Game" variant="danger" onPress={removeGameFromBasket} />
           <Button title="Cancel" variant="secondary" onPress={() => setConfirmRemove(false)} />
         </View>
-      ) : <Button title="Remove from Basket" variant="danger" onPress={() => setConfirmRemove(true)} />}
+      ) : <Button title="Remove from Basket" variant="danger" onPress={handleRemove} />}
     </Screen>
   );
 }
 
-export default function EditGameScreen() {
-  const { id } = useLocalSearchParams();
+export default function EditGameScreen({ navigation, route }) {
+  const { id } = route.params;
   const { games, ready, error } = useBasket();
   const game = games.find(game => game.id === id);
-  if (game) return <GameForm key={game.id} game={game} />;
+  function handleBack() {
+    navigation.goBack();
+  }
+
+  if (game) return <GameForm key={game.id} game={game} onBack={handleBack} />;
   return (
-    <Screen title="Edit Game" scroll>
+    <Screen title="Edit Game" onBack={handleBack} scroll>
       {!ready && !error ? <Loading label="Loading game" /> : (
-        <EmptyState title="Game unavailable" description={error || 'This game is no longer in your basket.'}><BackToBasket /></EmptyState>
+        <EmptyState title="Game unavailable" description={error || 'This game is no longer in your basket.'}>
+          <Button title="Back to My Basket" variant="secondary" onPress={handleBack} />
+        </EmptyState>
       )}
     </Screen>
   );

@@ -18,10 +18,17 @@ export function formatMoney(cents, currency) {
 
 /** @param {SavedGame[]} games */
 export function summarizeBasket(games, mustBuyOnly, budgetCents) {
-  const included = mustBuyOnly ? games.filter(game => game.priority === 'Must Buy') : games;
-  const usdCents = included.reduce((sum, game) => sum + game.priceCents, 0);
+  let count = 0;
+  let usdCents = 0;
+
+  for (const game of games) {
+    if (mustBuyOnly && game.priority !== 'Must Buy') continue;
+    usdCents += game.priceCents;
+    count += 1;
+  }
+
   const sgdCents = Math.round(usdCents * USD_TO_SGD_RATE);
   const budgetDifference = budgetCents == null ? null : budgetCents - sgdCents;
 
-  return { count: included.length, usdCents, sgdCents, budgetDifference };
+  return { count, usdCents, sgdCents, budgetDifference };
 }

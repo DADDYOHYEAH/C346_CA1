@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,18 +15,13 @@ export const colors = {
   danger: '#FF9F9F',
 };
 
-export function Screen({ children, scroll = false, title, home = false }) {
-  function goBack() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  }
-
+export function Screen({ children, scroll = false, title, onBack = undefined }) {
   return (
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === 'ios'} style={styles.content}>
         <View style={styles.bar}>
-          {!home && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goBack} style={styles.barButton}>
+          {onBack && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.barButton}>
               <Ionicons name="chevron-back" size={24} color={colors.text} />
             </Pressable>
           )}
@@ -110,10 +104,6 @@ export function EmptyState({ title, description, children = null }) {
 
 export function Loading({ label = 'Loading' }) {
   return <ActivityIndicator accessibilityLabel={label} color={colors.accent} style={styles.loading} />;
-}
-
-export function BackToBasket() {
-  return <Button title="Back to My Basket" variant="secondary" onPress={() => router.dismissTo('/')} />;
 }
 
 const styles = StyleSheet.create({

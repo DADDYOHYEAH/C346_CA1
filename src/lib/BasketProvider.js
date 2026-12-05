@@ -11,8 +11,9 @@ export function BasketProvider({ children }) {
   const [basket, setBasket] = useState(emptyBasket);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const current = useRef(emptyBasket);
-  const pending = useRef(Promise.resolve());
+  // Keep the latest changes available immediately, even before React renders again.
+  const latestBasket = useRef(emptyBasket);
+  const pendingSave = useRef(Promise.resolve());
 
   useEffect(() => {
     let active = true;
@@ -23,7 +24,7 @@ export function BasketProvider({ children }) {
         const saved = json ? JSON.parse(json) : emptyBasket;
         if (!Array.isArray(saved?.games)) throw new Error('Invalid basket');
         if (!active) return;
-        current.current = saved;
+        latestBasket.current = saved;
         setBasket(saved);
         setReady(true);
       } catch {
@@ -37,7 +38,7 @@ export function BasketProvider({ children }) {
 
   function save(snapshot) {
     // Finish each storage write before starting the next one.
-    pending.current = pending.current.then(async () => {
+    pendingSave.current = pendingSave.current.then(async () => {
       try {
         await AsyncStorage.setItem(storageKey, JSON.stringify(snapshot));
         setError('');
@@ -47,36 +48,52 @@ export function BasketProvider({ children }) {
     });
   }
 
-  function change(update) {
-    if (!ready) return;
-    const next = update(current.current);
-    if (next === current.current) return;
-    current.current = next;
-    setBasket(next);
-    save(next);
+  function updateBasket(nextBasket) {
+    latestBasket.current = nextBasket;
+    setBasket(nextBasket);
+    save(nextBasket);
   }
 
   function addGame(game) {
-    change(basket => {
-      if (basket.games.some(item => item.id === game.id)) return basket;
-      return { ...basket, games: [...basket.games, { ...game, priority: 'Must Buy', note: '' }] };
-    });
+    const currentBasket = latestBasket.current;
+    if (!ready || currentBasket.games.some(item => item.id === game.id)) return;
+
+    const savedGame = { ...game, priority: 'Must Buy', note: '' };
+    updateBasket({ ...currentBasket, games: [...currentBasket.games, savedGame] });
   }
 
   function editGame(id, priority, note) {
-    change(basket => ({ ...basket, games: basket.games.map(game => game.id === id ? { ...game, priority, note } : game) }));
+    if (!ready) return;
+
+    const currentBasket = latestBasket.current;
+    const games = currentBasket.games.map(game => {
+      if (game.id === id) return { ...game, priority, note };
+      return game;
+    });
+    updateBasket({ ...currentBasket, games });
   }
 
   function removeGame(id) {
-    change(basket => ({ ...basket, games: basket.games.filter(game => game.id !== id) }));
+    if (!ready) return;
+
+    const currentBasket = latestBasket.current;
+    const games = currentBasket.games.filter(game => game.id !== id);
+    updateBasket({ ...currentBasket, games });
   }
 
   function setBudget(budgetCents) {
-    change(basket => basket.budgetCents === budgetCents ? basket : { ...basket, budgetCents });
+    const currentBasket = latestBasket.current;
+    if (!ready || currentBasket.budgetCents === budgetCents) return;
+
+    updateBasket({ ...currentBasket, budgetCents });
+  }
+
+  function retrySave() {
+    save(latestBasket.current);
   }
 
   return (
-    <BasketContext.Provider value={{ ...basket, ready, error, addGame, editGame, removeGame, setBudget, retrySave: () => save(current.current) }}>
+    <BasketContext.Provider value={{ ...basket, ready, error, addGame, editGame, removeGame, setBudget, retrySave }}>
       {children}
     </BasketContext.Provider>
   );
