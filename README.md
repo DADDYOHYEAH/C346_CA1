@@ -2,13 +2,26 @@
 
 Game Basket is a PC game wishlist and budget calculator for C346 CA1. Find game deals, save the ones you're considering, and see how much they'd cost in Singapore dollars.
 
+## Features
+
+- **My Basket** shows your saved games, cover images, prices, and priorities in a scrollable list.
+- **Manage your list** by adding games, editing their notes and priorities, and removing games you no longer want.
+- **Calculate Total** shows the basket total and how much you're under or over your SGD budget.
+
+### Extra features
+
+- **Live CheapShark search** finds PC games by title and shows the lowest prices CheapShark tracks. A saved game is marked **Added** so you can spot it in the results.
+- **Local saving with AsyncStorage** keeps your games, notes, priorities, and budget on your device after you close the app. You can calculate from saved prices offline.
+- **Must Buy only** lets you see how much your priority games cost while keeping the full basket available.
+- **View Deal** opens the saved offer in your browser so you can check the store's current price.
+
 ## How to use Game Basket
 
 1. **Find a game.** Tap **Add Game**, enter a title such as *Portal 2*, and tap **Search**. Each result shows the price in US dollars. Tap **Add** to save it to My Basket. A game you've already saved shows **Added**.
 2. **Set your priorities.** Tap a saved game to mark it **Must Buy** or **Maybe** and add a note, such as “Wait for a sale.” Tap **Save Changes**. Use **View Deal** to open the offer in your browser, or **Remove from Basket** to delete the game after confirming.
 3. **Check your budget.** Enter a **Budget (S$)** on My Basket and tap **Calculate Total**. Summary shows the saved USD total, the estimated SGD total, and how much you're under or over budget. Tap **Show Must Buy Only** to see what your priority games would cost, then **Show All Games** to bring back the full total. You can also calculate a total with the budget field left blank.
 
-Your games, notes, priorities, and budget are saved on your device. Searching and opening deals need internet access. You can calculate totals from your saved prices offline.
+Searching and opening deals need internet access.
 
 ## Screenshots
 
